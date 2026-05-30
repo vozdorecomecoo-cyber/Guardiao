@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0D0D0D">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Guardião">
+<title>Guardião</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{
+  --bg:#0D0D0D;--bg2:#161616;--bg3:#1E1E1E;--bg4:#252525;
+  --gold:#C9A84C;--gold-light:#F0D080;--gold-dark:#7A5C1E;
+  --verde:#1A7A4A;--verde-light:#28C76F;
+  --vermelho:#C0392B;--vermelho-light:#FF4757;
+  --azul:#1A5C9A;--azul-light:#2E86DE;
+  --roxo:#6C3483;--roxo-light:#9B59B6;
+  --rosa:#8B2252;--rosa-light:#E91E8C;
+  --texto:#F0E6D0;--texto-dim:#8A7A60;
+  --borda:#2A2A2A;--borda2:#333;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--texto);min-height:100vh;max-width:480px;margin:0 auto;overflow-x:hidden}
+.tela{display:none;padding-bottom:90px;min-height:100vh;animation:fadeIn 0.3s ease}
+.tela.ativa{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* WELCOME */
+#tela-welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:40px 24px;text-align:center;padding-bottom:20px}
+.welcome-escudo{font-size:80px;margin-bottom:16px;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.welcome-logo{font-family:'Cinzel',serif;font-size:40px;color:var(--gold);letter-spacing:3px;margin-bottom:6px}
+.welcome-sub{color:var(--texto-dim);font-size:14px;margin-bottom:40px}
+.perfil-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;max-width:340px;margin-bottom:12px}
+.perfil-card{background:var(--bg3);border:2px solid var(--borda2);border-radius:20px;padding:24px 12px;cursor:pointer;transition:all 0.2s;text-align:center}
+.perfil-card:active{transform:scale(0.97)}
+.perfil-card.idoso{border-color:var(--gold-dark)}
+.perfil-card.filho{border-color:var(--azul)}
+.perfil-card.cuidador{border-color:var(--verde);grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:18px 20px;text-align:left}
+.perfil-icon{font-size:44px;margin-bottom:10px;display:block}
+.perfil-card.cuidador .perfil-icon{font-size:36px;margin-bottom:0;flex-shrink:0}
+.perfil-nome{font-size:15px;font-weight:900;margin-bottom:3px}
+.perfil-desc{font-size:11px;color:var(--texto-dim)}
+
+/* HEADER */
+.header{background:linear-gradient(160deg,#1A1200,#0D0D0D);border-bottom:1px solid var(--gold-dark);padding:18px 20px 14px;position:relative;overflow:hidden}
+.header::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px}
+.header-logo{font-family:'Cinzel',serif;font-size:19px;color:var(--gold);letter-spacing:2px}
+.header-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--gold-dark),var(--gold));display:flex;align-items:center;justify-content:center;font-size:18px;overflow:hidden;border:2px solid var(--gold-dark)}
+.header-avatar img{width:100%;height:100%;object-fit:cover}
+.header-saudacao{font-size:12px;color:var(--texto-dim)}
+.header-data{font-size:11px;color:var(--texto-dim);margin-top:2px}
+
+/* NAV */
+.nav-bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--bg2);border-top:1px solid var(--gold-dark);display:flex;z-index:100}
+.nav-btn{flex:1;padding:9px 2px 7px;border:none;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:'Nunito',sans-serif;font-size:9px;font-weight:800;color:var(--texto-dim);transition:all 0.2s}
+.nav-btn.ativo{color:var(--gold)}
+.nav-btn span:first-child{font-size:20px}
+
+/* SECAO */
+.secao{padding:14px 13px 8px}
+.secao-titulo{font-size:11px;font-weight:900;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:11px;display:flex;align-items:center;gap:8px}
+.secao-titulo::after{content:'';flex:1;height:1px;background:var(--borda2)}
+
+/* BOTÕES */
+.btn{width:100%;border:none;border-radius:16px;padding:18px 14px;font-size:17px;font-weight:800;font-family:'Nunito',sans-serif;cursor:pointer;display:flex;align-items:center;gap:12px;margin-bottom:9px;transition:transform 0.15s,opacity 0.15s;color:white}
+.btn:active{transform:scale(0.97);opacity:0.9}
+.btn .icon{font-size:26px;flex-shrink:0}
+.btn-texto{text-align:left;line-height:1.2}
+.btn-sub{font-size:11px;font-weight:600;opacity:0.8;margin-top:2px}
+.btn.emergencia{background:linear-gradient(135deg,#8B0000,var(--vermelho-light));animation:pulsaSOS 2.5s infinite;font-size:20px;padding:24px 14px}
+@keyframes pulsaSOS{0%,100%{box-shadow:0 0 20px rgba(255,71,87,0.3)}50%{box-shadow:0 0 50px rgba(255,71,87,0.7)}}
+.btn.gold{background:linear-gradient(135deg,var(--gold-dark),var(--gold));color:#1A0A00}
+.btn.verde{background:linear-gradient(135deg,#0D4A2A,var(--verde-light))}
+.btn.azul{background:linear-gradient(135deg,var(--azul),var(--azul-light))}
+.btn.roxo{background:linear-gradient(135deg,var(--roxo),var(--roxo-light))}
+.btn.escuro{background:linear-gradient(135deg,#1A1A3A,#2E2E6A)}
+.btn.gps{background:linear-gradient(135deg,#001A0D,#003A1A)}
+.btn.sofia-btn{background:linear-gradient(135deg,var(--rosa),var(--rosa-light))}
+.btn.cinza{background:var(--bg4);border:1px solid var(--borda2);color:var(--texto)}
+
+/* STATUS */
+.status-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:11px}
+.status-card{background:var(--bg3);border:1px solid var(--borda2);border-radius:14px;padding:14px;text-align:center}
+.status-icon{font-size:26px;margin-bottom:5px}
+.status-label{font-size:10px;color:var(--texto-dim);font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.status-valor{font-size:18px;font-weight:900;color:var(--gold)}
+
+/* PERFIL CARD */
+.perfil-inicio{background:linear-gradient(135deg,#1A1000,#1E1600);border:1px solid var(--gold-dark);border-radius:16px;padding:14px 18px;margin-bottom:12px;display:flex;align-items:center;gap:12px}
+.perfil-inicio-avatar{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--gold-dark),var(--gold));display:flex;align-items:center;justify-content:center;font-size:28px;border:2px solid var(--gold);overflow:hidden;flex-shrink:0}
+.perfil-inicio-avatar img{width:100%;height:100%;object-fit:cover}
+.perfil-inicio-nome{font-size:19px;font-weight:900;color:var(--gold-light)}
+.perfil-inicio-saudacao{font-size:13px;color:var(--texto-dim)}
+
+/* DEVOCIONAL */
+.dev-card{background:linear-gradient(135deg,#1A1000,#1E1600);border:1px solid var(--gold-dark);border-radius:16px;padding:18px;margin-bottom:11px}
+.dev-titulo{font-size:15px;font-weight:900;color:var(--gold);margin-bottom:9px}
+.dev-texto{font-size:17px;line-height:1.75;color:var(--texto)}
+.dev-verso{background:rgba(201,168,76,0.08);border-left:3px solid var(--gold);padding:11px 13px;border-radius:8px;margin:12px 0;font-style:italic;font-size:16px;color:var(--gold-light);line-height:1.6}
+.dev-ref{font-style:normal;font-size:11px;color:var(--gold-dark);font-weight:800;display:block;margin-top:5px}
+.dev-oracao-titulo{font-size:13px;font-weight:900;color:var(--verde-light);margin-bottom:7px;margin-top:12px}
+.loading-box{text-align:center;padding:28px;color:var(--texto-dim);font-size:15px}
+.spinner{width:34px;height:34px;border:3px solid var(--borda2);border-top-color:var(--gold);border-radius:50%;animation:girar 0.8s linear infinite;margin:0 auto 11px}
+@keyframes girar{to{transform:rotate(360deg)}}
+
+/* CHAT NORMAL */
+.chat-area{background:var(--bg3);border:1px solid var(--borda2);border-radius:14px;padding:13px;height:300px;overflow-y:auto;margin-bottom:9px;display:flex;flex-direction:column;gap:9px}
+.msg{max-width:85%;padding:11px 15px;border-radius:16px;font-size:16px;line-height:1.5}
+.msg.ia{background:var(--bg4);border:1px solid var(--borda2);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.user{background:linear-gradient(135deg,var(--gold-dark),var(--gold));color:#1A0A00;align-self:flex-end;border-bottom-right-radius:4px;font-weight:700}
+.msg-digitando{background:var(--bg4);border:1px solid var(--borda2);align-self:flex-start;padding:11px 18px;border-radius:16px;font-size:20px;letter-spacing:4px;color:var(--texto-dim)}
+.chat-row{display:flex;gap:7px;align-items:center}
+.chat-input{flex:1;background:var(--bg3);border:1px solid var(--borda2);border-radius:50px;padding:12px 16px;font-size:16px;font-family:'Nunito',sans-serif;color:var(--texto);outline:none}
+.chat-input:focus{border-color:var(--gold-dark)}
+.chat-input::placeholder{color:var(--texto-dim)}
+.btn-mic,.btn-send{width:46px;height:46px;border-radius:50%;border:none;cursor:pointer;font-size:19px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.btn-mic{background:var(--bg4);border:1px solid var(--borda2);color:var(--texto)}
+.btn-mic.gravando{background:var(--vermelho);color:white}
+.btn-send{background:linear-gradient(135deg,var(--gold-dark),var(--gold));color:#1A0A00}
+
+/* SOFIA */
+.sofia-wrapper{display:flex;flex-direction:column;height:calc(100vh - 90px)}
+.sofia-header{background:linear-gradient(135deg,#1A0A1A,#0D0D0D);border-bottom:1px solid rgba(233,30,140,0.3);padding:14px 18px;position:relative}
+.sofia-header::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--rosa-light),transparent)}
+.sofia-header-inner{display:flex;align-items:center;gap:12px}
+.sofia-avatar{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--rosa),var(--rosa-light));display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;position:relative;animation:brilhar 3s ease-in-out infinite}
+@keyframes brilhar{0%,100%{box-shadow:0 0 20px rgba(233,30,140,0.3)}50%{box-shadow:0 0 40px rgba(233,30,140,0.6)}}
+.sofia-status-dot{width:11px;height:11px;border-radius:50%;background:var(--verde-light);position:absolute;bottom:1px;right:1px;border:2px solid var(--bg);animation:piscar 2s infinite}
+@keyframes piscar{0%,100%{opacity:1}50%{opacity:0.4}}
+.sofia-info-nome{font-family:'Cinzel',serif;font-size:18px;color:var(--gold);letter-spacing:1px}
+.sofia-info-desc{font-size:11px;color:var(--texto-dim);margin-top:1px}
+.sofia-humor-badge{background:rgba(233,30,140,0.15);border:1px solid rgba(233,30,140,0.3);border-radius:20px;padding:3px 10px;font-size:11px;color:var(--rosa-light);font-weight:800;margin-left:auto}
+.humor-bar{padding:7px 13px;display:flex;gap:7px;background:var(--bg2);border-bottom:1px solid var(--borda2)}
+.humor-btn{background:var(--bg3);border:1px solid var(--borda2);border-radius:10px;padding:6px 10px;font-size:18px;cursor:pointer;font-family:'Nunito',sans-serif;transition:all 0.2s;display:flex;flex-direction:column;align-items:center}
+.humor-btn:active{transform:scale(0.9)}
+.humor-label{font-size:9px;color:var(--texto-dim);font-weight:700;margin-top:2px}
+.sugestoes{padding:7px 13px;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;background:var(--bg2)}
+.sugestoes::-webkit-scrollbar{display:none}
+.sugestao-btn{background:rgba(233,30,140,0.1);border:1px solid rgba(233,30,140,0.3);border-radius:18px;padding:7px 12px;font-size:13px;font-weight:700;color:var(--rosa-light);cursor:pointer;white-space:nowrap;font-family:'Nunito',sans-serif;flex-shrink:0;transition:all 0.2s}
+.sugestao-btn:active{background:rgba(233,30,140,0.25);transform:scale(0.97)}
+.sofia-chat{flex:1;padding:14px 13px;overflow-y:auto;display:flex;flex-direction:column;gap:11px;background:radial-gradient(ellipse at top,#1A0A1A 0%,#0D0D0D 60%)}
+.msg-sofia-row{display:flex;align-items:flex-end;gap:9px;align-self:flex-start;max-width:88%}
+.msg-sofia-av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--rosa),var(--rosa-light));display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.msg-sofia-bubble{background:var(--bg3);border:1px solid rgba(233,30,140,0.2);border-radius:16px 16px 16px 4px;padding:12px 14px;font-size:16px;line-height:1.6;color:var(--texto)}
+.msg-user-sofia{align-self:flex-end;max-width:80%;background:linear-gradient(135deg,var(--gold-dark),var(--gold));border-radius:16px 16px 4px 16px;padding:12px 14px;font-size:16px;line-height:1.6;color:#1A0A00;font-weight:700}
+.dots-row{display:flex;align-items:flex-end;gap:9px;align-self:flex-start}
+.dots-bubble{background:var(--bg3);border:1px solid rgba(233,30,140,0.2);border-radius:16px 16px 16px 4px;padding:12px 18px;display:flex;gap:4px;align-items:center}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--rosa-light);animation:bounce 1.2s infinite}
+.dot:nth-child(2){animation-delay:0.2s}
+.dot:nth-child(3){animation-delay:0.4s}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.sofia-input-area{padding:10px 13px 14px;background:var(--bg2);border-top:1px solid rgba(233,30,140,0.2)}
+.sofia-input-row{display:flex;gap:7px;align-items:center}
+.sofia-input{flex:1;background:var(--bg3);border:1px solid var(--borda2);border-radius:50px;padding:12px 16px;font-size:16px;font-family:'Nunito',sans-serif;color:var(--texto);outline:none}
+.sofia-input:focus{border-color:rgba(233,30,140,0.5)}
+.sofia-input::placeholder{color:var(--texto-dim)}
+.btn-mic-s,.btn-send-s{width:46px;height:46px;border-radius:50%;border:none;cursor:pointer;font-size:19px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.btn-mic-s{background:var(--bg4);border:1px solid var(--borda2);color:var(--texto)}
+.btn-mic-s.gravando{background:var(--vermelho);color:white}
+.btn-send-s{background:linear-gradient(135deg,var(--rosa),var(--rosa-light));color:white}
+
+/* REMÉDIOS */
+.rem-item{background:var(--bg3);border:1px solid var(--borda2);border-radius:14px;padding:14px;margin-bottom:9px;display:flex;align-items:center;gap:12px}
+.rem-icon{font-size:28px;flex-shrink:0}
+.rem-info{flex:1}
+.rem-nome{font-size:16px;font-weight:800}
+.rem-hora{font-size:13px;color:var(--texto-dim)}
+.rem-check{width:38px;height:38px;border-radius:50%;border:2px solid var(--verde-light);background:none;cursor:pointer;font-size:17px;color:var(--verde-light);display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+.rem-check.tomado{background:var(--verde);border-color:var(--verde);color:white}
+
+/* FAMÍLIA */
+.fam-item{background:var(--bg3);border:1px solid var(--borda2);border-radius:14px;padding:14px;margin-bottom:9px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all 0.2s}
+.fam-item:active{border-color:var(--gold-dark);transform:scale(0.98)}
+.fam-avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--gold-dark),var(--gold));display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.fam-info{flex:1}
+.fam-nome{font-size:16px;font-weight:800}
+.fam-rel{font-size:12px;color:var(--texto-dim)}
+.fam-ligar{background:var(--verde);border:none;border-radius:50%;width:40px;height:40px;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+/* JURÍDICO */
+.jur-item{background:var(--bg3);border:1px solid var(--borda2);border-radius:14px;padding:14px;margin-bottom:9px;cursor:pointer;transition:all 0.2s}
+.jur-item:active{border-color:var(--gold-dark)}
+.jur-item-titulo{font-size:15px;font-weight:800;display:flex;align-items:center;gap:9px;margin-bottom:3px}
+.jur-item-sub{font-size:12px;color:var(--texto-dim)}
+
+/* GPS */
+.gps-card{background:linear-gradient(135deg,#001A0D,#002A1A);border:1px solid #1A4A2A;border-radius:16px;padding:18px;margin-bottom:11px}
+.gps-status{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.gps-dot{width:9px;height:9px;border-radius:50%;background:var(--verde-light);animation:piscar 1.5s infinite}
+.gps-label{font-size:13px;color:var(--verde-light);font-weight:700}
+.gps-coord{font-size:12px;color:var(--texto-dim);font-family:monospace;margin-bottom:13px}
+
+/* AGENDA */
+.agenda-item{background:var(--bg3);border:1px solid var(--borda2);border-radius:13px;padding:13px 15px;margin-bottom:9px;display:flex;align-items:center;gap:11px}
+.agenda-data{background:var(--gold-dark);border-radius:9px;padding:7px 11px;text-align:center;flex-shrink:0}
+.agenda-dia{font-size:18px;font-weight:900;color:var(--gold-light);line-height:1}
+.agenda-mes{font-size:10px;color:var(--gold-light);opacity:0.7;font-weight:700}
+.agenda-info{flex:1}
+.agenda-titulo{font-size:15px;font-weight:800}
+.agenda-hora{font-size:12px;color:var(--texto-dim)}
+
+/* INPUT */
+.input-campo{width:100%;background:var(--bg3);border:1px solid var(--borda2);border-radius:13px;padding:13px 15px;font-size:16px;font-family:'Nunito',sans-serif;color:var(--texto);outline:none;margin-bottom:9px}
+.input-campo:focus{border-color:var(--gold-dark)}
+.input-campo::placeholder{color:var(--texto-dim)}
+.input-label{font-size:12px;color:var(--texto-dim);font-weight:700;margin-bottom:5px;display:block;letter-spacing:1px;text-transform:uppercase}
+
+/* FOTO */
+.foto-upload{width:90px;height:90px;border-radius:50%;background:var(--bg3);border:2px dashed var(--gold-dark);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;margin:0 auto 14px;transition:all 0.2s;overflow:hidden;position:relative}
+.foto-upload img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.foto-upload-icon{font-size:28px;margin-bottom:3px}
+.foto-upload-text{font-size:10px;color:var(--texto-dim)}
+
+/* PAINEL */
+.painel-card{background:var(--bg2);border:1px solid var(--borda2);border-radius:16px;padding:16px;margin-bottom:11px}
+.painel-titulo{font-size:14px;font-weight:900;color:var(--gold);margin-bottom:11px;display:flex;align-items:center;gap:7px}
+.painel-info{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--borda)}
+.painel-info:last-child{border-bottom:none}
+.painel-info-label{font-size:13px;color:var(--texto-dim)}
+.painel-info-valor{font-size:13px;font-weight:800;color:var(--texto)}
+.badge{display:inline-block;padding:3px 9px;border-radius:18px;font-size:11px;font-weight:800}
+.badge.ok{background:rgba(40,199,111,0.2);color:var(--verde-light)}
+.badge.pendente{background:rgba(255,71,87,0.2);color:var(--vermelho-light)}
+
+/* QR */
+.qr-box{background:white;border-radius:14px;padding:18px;display:flex;justify-content:center;margin:14px 0}
+.qr-instrucao{text-align:center;font-size:14px;color:var(--texto-dim);margin-bottom:7px;line-height:1.6}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:200;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.aberto{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--borda2);border-radius:22px;padding:26px 20px;width:100%;max-width:360px;text-align:center}
+.modal::before{content:'';display:block;height:2px;background:linear-gradient(90deg,transparent,var(--vermelho-light),transparent);margin-bottom:22px;border-radius:2px}
+.modal-icon{font-size:52px;margin-bottom:11px}
+.modal-titulo{font-size:22px;font-weight:900;color:var(--vermelho-light);margin-bottom:7px}
+.modal-texto{font-size:15px;color:var(--texto-dim);margin-bottom:20px;line-height:1.5}
+.modal-btn{width:100%;padding:15px;border-radius:13px;border:none;font-size:17px;font-weight:900;font-family:'Nunito',sans-serif;cursor:pointer;margin-bottom:7px}
+.modal-btn.verm{background:linear-gradient(135deg,var(--vermelho),var(--vermelho-light));color:white}
+.modal-btn.cinza-m{background:var(--bg4);color:var(--texto);border:1px solid var(--borda2)}
+.modal-jur{background:var(--bg2);border:1px solid var(--borda2);border-radius:22px;padding:22px 18px;width:100%;max-width:400px;max-height:80vh;overflow-y:auto}
+
+/* NOTIF */
+.notif{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--verde);color:white;padding:11px 20px;border-radius:50px;font-size:14px;font-weight:800;z-index:300;opacity:0;transition:opacity 0.3s;white-space:nowrap}
+.notif.visivel{opacity:1}
+.notif.erro{background:var(--vermelho)}
+</style>
+</head>
+<body>
+<div class="notif" id="notif"></div>
+
+<!-- MODAL SOS -->
+<div class="modal-overlay" id="modalSOS">
+  <div class="modal">
+    <div class="modal-icon">🆘</div>
+    <div class="modal-titulo">Pedir Socorro?</div>
+    <div class="modal-texto">Vou ligar agora para o SAMU. Confirma?</div>
+    <button class="modal-btn verm" id="btnConfirmarSOS">✅ Sim! Preciso de ajuda!</button>
+    <button class="modal-btn cinza-m" onclick="fecharModal('modalSOS')">Não, estou bem</button>
+  </div>
+</div>
+
+<!-- MODAL JURÍDICO -->
+<div class="modal-overlay" id="modalJur">
+  <div class="modal-jur">
+    <div id="jurConteudo"></div>
+    <button onclick="fecharModal('modalJur')" style="margin-top:14px;width:100%;padding:13px;border-radius:11px;border:1px solid var(--borda2);font-size:15px;font-weight:900;font-family:'Nunito',sans-serif;cursor:pointer;background:var(--bg4);color:var(--texto);">Fechar</button>
+  </div>
+</div>
+
+<!-- ════ TELA WELCOME ════ -->
+<div id="tela-welcome" class="tela ativa">
+  <div class="welcome-escudo">⚔️</div>
+  <div class="welcome-logo">GUARDIÃO</div>
+  <div class="welcome-sub">Proteção e cuidado para sua família</div>
+  <div class="perfil-grid">
+    <div class="perfil-card idoso" onclick="escolherPerfil('idoso')">
+      <span class="perfil-icon">👴</span>
+      <div class="perfil-nome">Sou Idoso</div>
+      <div class="perfil-desc">Quero usar o app</div>
+    </div>
+    <div class="perfil-card filho" onclick="escolherPerfil('filho')">
+      <span class="perfil-icon">👨‍💻</span>
+      <div class="perfil-nome">Sou Familiar</div>
+      <div class="perfil-desc">Quero cuidar de alguém</div>
+    </div>
+  </div>
+  <div style="width:100%;max-width:340px;">
+    <div class="perfil-card cuidador" onclick="escolherPerfil('cuidador')">
+      <span class="perfil-icon">👩‍⚕️</span>
+      <div>
+        <div class="perfil-nome">Sou Cuidador Profissional</div>
+        <div class="perfil-desc">Cuido de vários idosos</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ CADASTRO IDOSO ════ -->
+<div id="tela-cadastro-idoso" class="tela">
+  <div class="header"><div class="header-saudacao">Vamos te conhecer</div><div class="header-logo">👴 Meu Perfil</div></div>
+  <div class="secao">
+    <div class="foto-upload" id="fotoIdoso" onclick="document.getElementById('inputFotoIdoso').click()">
+      <span class="foto-upload-icon">📷</span>
+      <span class="foto-upload-text">Minha foto</span>
+    </div>
+    <input type="file" id="inputFotoIdoso" accept="image/*" style="display:none" onchange="carregarFoto('fotoIdoso','inputFotoIdoso','fotoIdosoData')">
+    <span class="input-label">Meu nome</span>
+    <input class="input-campo" id="nomeIdoso" placeholder="Ex: Dona Maria" type="text">
+    <span class="input-label">Telefone do familiar (WhatsApp)</span>
+    <input class="input-campo" id="telFamiliar" placeholder="Ex: 71999999999" type="tel">
+    <button class="btn verde" onclick="salvarIdoso()"><span class="icon">✅</span><div class="btn-texto">Entrar no app<div class="btn-sub">Salvar meu perfil</div></div></button>
+    <button class="btn cinza" onclick="irTela('tela-welcome')"><span class="icon">←</span><div class="btn-texto">Voltar</div></button>
+  </div>
+</div>
+
+<!-- ════ CADASTRO FILHO ════ -->
+<div id="tela-cadastro-filho" class="tela">
+  <div class="header"><div class="header-saudacao">Painel do Familiar</div><div class="header-logo">👨‍💻 Meu Perfil</div></div>
+  <div class="secao">
+    <div class="foto-upload" id="fotoFilho" onclick="document.getElementById('inputFotoFilho').click()">
+      <span class="foto-upload-icon">📷</span>
+      <span class="foto-upload-text">Minha foto</span>
+    </div>
+    <input type="file" id="inputFotoFilho" accept="image/*" style="display:none" onchange="carregarFoto('fotoFilho','inputFotoFilho','fotoFilhoData')">
+    <span class="input-label">Meu nome</span>
+    <input class="input-campo" id="nomeFilho" placeholder="Ex: Ricardo" type="text">
+    <span class="input-label">Nome do familiar que cuido</span>
+    <input class="input-campo" id="nomeIdosoFilho" placeholder="Ex: Dona Maria" type="text">
+    <button class="btn azul" onclick="salvarFilho()"><span class="icon">✅</span><div class="btn-texto">Entrar no painel<div class="btn-sub">Salvar e continuar</div></div></button>
+    <button class="btn cinza" onclick="irTela('tela-welcome')"><span class="icon">←</span><div class="btn-texto">Voltar</div></button>
+  </div>
+</div>
+
+<!-- ════ INÍCIO IDOSO ════ -->
+<div id="tela-inicio" class="tela">
+  <div class="header">
+    <div class="header-top">
+      <div><div class="header-saudacao" id="saudacao"></div><div class="header-logo">⚔️ GUARDIÃO</div></div>
+      <div class="header-avatar" id="headerAvatar">👴</div>
+    </div>
+    <div class="header-data" id="dataHoje"></div>
+  </div>
+  <div class="secao">
+    <div class="perfil-inicio">
+      <div class="perfil-inicio-avatar" id="perfilAvatar">👴</div>
+      <div><div class="perfil-inicio-nome" id="perfilNome">Olá!</div><div class="perfil-inicio-saudacao" id="perfilSaud">Deus cuida de você 🙏</div></div>
+    </div>
+    <div class="status-grid">
+      <div class="status-card"><div class="status-icon">💊</div><div class="status-label">Remédios</div><div class="status-valor" id="statusRem">0/3</div></div>
+      <div class="status-card"><div class="status-icon">📅</div><div class="status-label">Consulta</div><div class="status-valor">2 Jun</div></div>
+    </div>
+    <button class="btn emergencia" id="btn-emergencia"><span class="icon">🚨</span><div class="btn-texto">PRECISO DE SOCORRO!<div class="btn-sub">Toque para ligar ao SAMU</div></div></button>
+    <button class="btn gold" onclick="irNav('tela-remedios','nav-remedios')"><span class="icon">💊</span><div class="btn-texto">Meus Remédios<div class="btn-sub">Lembretes e alarmes</div></div></button>
+    <button class="btn sofia-btn" onclick="irNav('tela-sofia','nav-sofia')"><span class="icon">🌸</span><div class="btn-texto">Sofia — Minha Companheira<div class="btn-sub">Conversar, desabafar, ser ouvido</div></div></button>
+    <button class="btn verde" onclick="irNav('tela-amigo','nav-amigo')"><span class="icon">🤗</span><div class="btn-texto">Assistente<div class="btn-sub">Perguntas e informações</div></div></button>
+    <button class="btn azul" onclick="irNav('tela-familia','nav-familia')"><span class="icon">📞</span><div class="btn-texto">Família<div class="btn-sub">Ligar para seus contatos</div></div></button>
+    <button class="btn roxo" onclick="irNav('tela-juridico','nav-juridico')"><span class="icon">⚖️</span><div class="btn-texto">Conselho Jurídico<div class="btn-sub">Direitos, herança, imóveis</div></div></button>
+    <button class="btn escuro" onclick="irNav('tela-devocional','nav-devocional')"><span class="icon">📖</span><div class="btn-texto">Devocional do Dia<div class="btn-sub">Palavra de Deus pra você</div></div></button>
+    <button class="btn gps" onclick="irTela('tela-gps')"><span class="icon">📍</span><div class="btn-texto">Minha Localização<div class="btn-sub">Compartilhar com família</div></div></button>
+  </div>
+</div>
+
+<!-- ════ SOFIA ════ -->
+<div id="tela-sofia" class="tela">
+  <div class="sofia-wrapper">
+    <div class="sofia-header">
+      <div class="sofia-header-inner">
+        <div class="sofia-avatar">🌸<div class="sofia-status-dot"></div></div>
+        <div><div class="sofia-info-nome">Sofia</div><div class="sofia-info-desc">Sua companheira do Guardião ⚔️</div></div>
+        <div class="sofia-humor-badge" id="humorBadge">😊 Bem</div>
+      </div>
+    </div>
+    <div class="humor-bar">
+      <button class="humor-btn" onclick="definirHumor('triste','😢 Triste')">😢<span class="humor-label">Triste</span></button>
+      <button class="humor-btn" onclick="definirHumor('ansioso','😰 Ansioso')">😰<span class="humor-label">Ansioso</span></button>
+      <button class="humor-btn" onclick="definirHumor('bem','😊 Bem')">😊<span class="humor-label">Bem</span></button>
+      <button class="humor-btn" onclick="definirHumor('grato','🙏 Grato')">🙏<span class="humor-label">Grato</span></button>
+      <button class="humor-btn" onclick="definirHumor('dor','😣 Com dor')">😣<span class="humor-label">Com dor</span></button>
+    </div>
+    <div class="sugestoes">
+      <button class="sugestao-btn" onclick="enviarSugestaoSofia('Oi Sofia, como você está?')">👋 Oi Sofia!</button>
+      <button class="sugestao-btn" onclick="enviarSugestaoSofia('Estou me sentindo sozinho hoje')">😔 Solidão</button>
+      <button class="sugestao-btn" onclick="enviarSugestaoSofia('Me conta uma história bonita')">📖 História</button>
+      <button class="sugestao-btn" onclick="enviarSugestaoSofia('Ore por mim')">🙏 Oração</button>
+      <button class="sugestao-btn" onclick="enviarSugestaoSofia('Me dá um conselho de vida')">💡 Conselho</button>
+    </div>
+    <div class="sofia-chat" id="sofiaChat"></div>
+    <div class="sofia-input-area">
+      <div class="sofia-input-row">
+        <button class="btn-mic-s" id="btnMicSofia" onclick="toggleMicSofia()">🎤</button>
+        <input class="sofia-input" id="sofiaInput" placeholder="Fale com a Sofia..." onkeypress="if(event.key==='Enter')enviarMsgSofia()">
+        <button class="btn-send-s" onclick="enviarMsgSofia()">➤</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ REMÉDIOS ════ -->
+<div id="tela-remedios" class="tela">
+  <div class="header"><div class="header-saudacao">Cuide da sua saúde</div><div class="header-logo">💊 Remédios</div></div>
+  <div class="secao">
+    <div class="secao-titulo">📅 Hoje</div>
+    <div class="rem-item"><div class="rem-icon">🌅</div><div class="rem-info"><div class="rem-nome" id="rem1Nome">Remédio da Manhã</div><div class="rem-hora" id="rem1Hora">⏰ 08:00</div></div><button class="rem-check" id="rem1" onclick="marcarRem('rem1','Remédio da manhã')">✓</button></div>
+    <div class="rem-item"><div class="rem-icon">☀️</div><div class="rem-info"><div class="rem-nome" id="rem2Nome">Remédio do Almoço</div><div class="rem-hora" id="rem2Hora">⏰ 12:00</div></div><button class="rem-check" id="rem2" onclick="marcarRem('rem2','Remédio do almoço')">✓</button></div>
+    <div class="rem-item"><div class="rem-icon">🌙</div><div class="rem-info"><div class="rem-nome" id="rem3Nome">Remédio da Noite</div><div class="rem-hora" id="rem3Hora">⏰ 20:00</div></div><button class="rem-check" id="rem3" onclick="marcarRem('rem3','Remédio da noite')">✓</button></div>
+    <div class="secao-titulo" style="margin-top:14px;">📋 Agenda Médica</div>
+    <div class="agenda-item"><div class="agenda-data"><div class="agenda-dia">02</div><div class="agenda-mes">JUN</div></div><div class="agenda-info"><div class="agenda-titulo">🩺 Cardiologista</div><div class="agenda-hora">⏰ 14:00 — Dr. Santos</div></div></div>
+    <div class="agenda-item"><div class="agenda-data"><div class="agenda-dia">15</div><div class="agenda-mes">JUN</div></div><div class="agenda-info"><div class="agenda-titulo">👁️ Oftalmologista</div><div class="agenda-hora">⏰ 10:30 — Dra. Lima</div></div></div>
+  </div>
+</div>
+
+<!-- ════ ASSISTENTE ════ -->
+<div id="tela-amigo" class="tela">
+  <div class="header"><div class="header-saudacao">Tire suas dúvidas</div><div class="header-logo">🤗 Assistente</div></div>
+  <div class="secao">
+    <div class="chat-area" id="chatArea"><div class="msg ia">Olá! 😊 Pode me perguntar qualquer coisa — saúde, receitas, notícias, o que quiser!</div></div>
+    <div class="chat-row">
+      <button class="btn-mic" id="btnMic" onclick="toggleMic()">🎤</button>
+      <input class="chat-input" id="chatInput" placeholder="Pergunte algo..." onkeypress="if(event.key==='Enter')enviarMsg()">
+      <button class="btn-send" onclick="enviarMsg()">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ FAMÍLIA ════ -->
+<div id="tela-familia" class="tela">
+  <div class="header"><div class="header-saudacao">Seus contatos</div><div class="header-logo">📞 Família</div></div>
+  <div class="secao">
+    <div class="secao-titulo">👨‍👩‍👧 Contatos</div>
+    <div class="fam-item" onclick="ligarFamiliar()"><div class="fam-avatar">👨</div><div class="fam-info"><div class="fam-nome" id="nomeFamiliar">Familiar</div><div class="fam-rel">Contato principal</div></div><button class="fam-ligar">📞</button></div>
+    <div class="secao-titulo" style="margin-top:7px;">🚨 Emergência</div>
+    <div class="fam-item" onclick="ligar('192')"><div class="fam-avatar" style="background:linear-gradient(135deg,#8B0000,var(--vermelho-light));">🚑</div><div class="fam-info"><div class="fam-nome">SAMU</div><div class="fam-rel">Emergência médica — 192</div></div><button class="fam-ligar" style="background:var(--vermelho);">📞</button></div>
+    <div class="fam-item" onclick="ligar('190')"><div class="fam-avatar" style="background:linear-gradient(135deg,#00008B,#0000FF);">👮</div><div class="fam-info"><div class="fam-nome">Polícia</div><div class="fam-rel">Emergência policial — 190</div></div><button class="fam-ligar" style="background:var(--azul);">📞</button></div>
+  </div>
+</div>
+
+<!-- ════ JURÍDICO ════ -->
+<div id="tela-juridico" class="tela">
+  <div class="header"><div class="header-saudacao">Conheça seus direitos</div><div class="header-logo">⚖️ Jurídico</div></div>
+  <div class="secao">
+    <div class="jur-item" onclick="perguntarJuridico('Quais são os direitos do idoso no Brasil segundo o Estatuto do Idoso? Explique de forma simples.')"><div class="jur-item-titulo">👴 Direitos do Idoso</div><div class="jur-item-sub">Estatuto do Idoso, prioridade, proteção</div></div>
+    <div class="jur-item" onclick="perguntarJuridico('Como funciona herança e testamento no Brasil? Explique de forma simples para um idoso.')"><div class="jur-item-titulo">🏠 Herança e Testamento</div><div class="jur-item-sub">Como funciona, herdeiros, testamento</div></div>
+    <div class="jur-item" onclick="perguntarJuridico('Quais são os direitos do idoso em relação a imóveis no Brasil? Doação, usufruto, proteção.')"><div class="jur-item-titulo">🏡 Imóveis e Propriedade</div><div class="jur-item-sub">Doação, usufruto, proteção</div></div>
+    <div class="jur-item" onclick="perguntarJuridico('Como um idoso pode se proteger de golpes e fraudes no Brasil?')"><div class="jur-item-titulo">🛡️ Proteção contra Golpes</div><div class="jur-item-sub">Fraudes, cuidados, como se proteger</div></div>
+    <div class="jur-item" onclick="perguntarJuridico('Como funciona o BPC e pensão por morte para idosos no Brasil?')"><div class="jur-item-titulo">💰 Pensão e Benefícios</div><div class="jur-item-sub">INSS, BPC, pensão por morte</div></div>
+  </div>
+</div>
+
+<!-- ════ DEVOCIONAL ════ -->
+<div id="tela-devocional" class="tela">
+  <div class="header"><div class="header-saudacao">Palavra de Deus</div><div class="header-logo">📖 Devocional</div><div class="header-data" id="dataDevocional"></div></div>
+  <div class="secao">
+    <div id="devConteudo"><div class="loading-box"><div class="spinner"></div>Buscando a Palavra...</div></div>
+    <button class="btn gold" onclick="carregarDevocional()"><span class="icon">🔄</span><div class="btn-texto">Nova Palavra<div class="btn-sub">Gerar novo devocional</div></div></button>
+    <button class="btn verde" onclick="lerDevocional()"><span class="icon">🔊</span><div class="btn-texto">Ouvir em Voz Alta<div class="btn-sub">Leitura automática</div></div></button>
+  </div>
+</div>
+
+<!-- ════ GPS ════ -->
+<div id="tela-gps" class="tela">
+  <div class="header"><div class="header-saudacao">Segurança em tempo real</div><div class="header-logo">📍 Localização</div></div>
+  <div class="secao">
+    <div class="gps-card">
+      <div class="gps-status"><div class="gps-dot"></div><div class="gps-label" id="gpsLabel">Aguardando localização...</div></div>
+      <div class="gps-coord" id="gpsCoord">Latitude: —  |  Longitude: —</div>
+      <button class="btn verde" onclick="pegarLocalizacao()" style="margin-bottom:0;"><span class="icon">📍</span><div class="btn-texto">Ativar GPS<div class="btn-sub">Pegar minha localização</div></div></button>
+    </div>
+    <button class="btn azul" id="btnCompartilhar" onclick="compartilharLocalizacao()" style="opacity:0.5;" disabled><span class="icon">📲</span><div class="btn-texto">Enviar pra Família<div class="btn-sub">Compartilhar pelo WhatsApp</div></div></button>
+  </div>
+</div>
+
+<!-- ════ PAINEL FILHO ════ -->
+<div id="tela-painel-filho" class="tela">
+  <div class="header"><div class="header-saudacao">Painel de controle</div><div class="header-logo">👨‍💻 Familiar</div></div>
+  <div class="secao">
+    <div class="painel-card">
+      <div class="painel-titulo">📊 Status do familiar</div>
+      <div class="painel-info"><span class="painel-info-label">Nome</span><span class="painel-info-valor" id="painelNomeIdoso">—</span></div>
+      <div class="painel-info"><span class="painel-info-label">Remédios hoje</span><span class="badge pendente" id="painelRem">0/3 tomados</span></div>
+      <div class="painel-info"><span class="painel-info-label">Próxima consulta</span><span class="painel-info-valor">02 Jun</span></div>
+    </div>
+    <div class="secao-titulo">⚙️ Configurar</div>
+    <button class="btn gold" onclick="irTela('tela-config-remedios')"><span class="icon">💊</span><div class="btn-texto">Configurar Remédios<div class="btn-sub">Horários e nomes</div></div></button>
+    <button class="btn azul" onclick="gerarQRFilho()"><span class="icon">📱</span><div class="btn-texto">Gerar QR Code<div class="btn-sub">Conectar ao celular do familiar</div></div></button>
+  </div>
+</div>
+
+<!-- ════ QR FILHO ════ -->
+<div id="tela-qr-filho" class="tela">
+  <div class="header"><div class="header-saudacao">Conectar ao familiar</div><div class="header-logo">📱 QR Code</div></div>
+  <div class="secao">
+    <div class="qr-instrucao">Mostre este QR Code para seu familiar.<br>Ele escaneia e fica conectado!</div>
+    <div class="qr-box"><div id="qrCodeFilho"></div></div>
+    <button class="btn azul" onclick="irTela('tela-painel-filho')"><span class="icon">←</span><div class="btn-texto">Voltar ao painel</div></button>
+  </div>
+</div>
+
+<!-- ════ CONFIG REMÉDIOS ════ -->
+<div id="tela-config-remedios" class="tela">
+  <div class="header"><div class="header-saudacao">Configure os remédios</div><div class="header-logo">💊 Remédios</div></div>
+  <div class="secao">
+    <span class="input-label">Nome do remédio 1</span>
+    <input class="input-campo" id="cfgRem1Nome" placeholder="Ex: Losartana" value="Remédio da Manhã">
+    <input class="input-campo" id="cfgRem1Hora" value="08:00" type="time">
+    <span class="input-label">Nome do remédio 2</span>
+    <input class="input-campo" id="cfgRem2Nome" placeholder="Ex: Metformina" value="Remédio do Almoço">
+    <input class="input-campo" id="cfgRem2Hora" value="12:00" type="time">
+    <span class="input-label">Nome do remédio 3</span>
+    <input class="input-campo" id="cfgRem3Nome" placeholder="Ex: Atenolol" value="Remédio da Noite">
+    <input class="input-campo" id="cfgRem3Hora" value="20:00" type="time">
+    <button class="btn verde" onclick="salvarRemedios()"><span class="icon">✅</span><div class="btn-texto">Salvar remédios</div></button>
+    <button class="btn cinza" onclick="irTela('tela-painel-filho')"><span class="icon">←</span><div class="btn-texto">Voltar</div></button>
+  </div>
+</div>
+
+<!-- ════ CUIDADOR ════ -->
+<div id="tela-cuidador" class="tela">
+  <div class="header"><div class="header-saudacao">Painel Profissional</div><div class="header-logo">👩‍⚕️ Cuidador</div></div>
+  <div class="secao">
+    <div class="secao-titulo">👴 Meus Pacientes</div>
+    <div id="listaIdosos"><div class="painel-card" style="text-align:center;padding:22px;color:var(--texto-dim);"><div style="font-size:36px;margin-bottom:7px;">➕</div><div>Nenhum paciente ainda.<br>Adicione abaixo.</div></div></div>
+    <button class="btn verde" onclick="irTela('tela-add-idoso')"><span class="icon">➕</span><div class="btn-texto">Adicionar Paciente<div class="btn-sub">Cadastrar novo idoso</div></div></button>
+    <button class="btn vermelho-b" onclick="irTela('tela-ocorrencia')" style="background:linear-gradient(135deg,var(--vermelho),var(--vermelho-light));"><span class="icon">📋</span><div class="btn-texto">Registrar Ocorrência<div class="btn-sub">Queda, emergência, incidente</div></div></button>
+    <button class="btn escuro" onclick="irTela('tela-agenda-cuidador')"><span class="icon">📅</span><div class="btn-texto">Minha Agenda<div class="btn-sub">Visitas e horários</div></div></button>
+  </div>
+</div>
+
+<!-- ════ ADD IDOSO ════ -->
+<div id="tela-add-idoso" class="tela">
+  <div class="header"><div class="header-saudacao">Novo paciente</div><div class="header-logo">➕ Adicionar</div></div>
+  <div class="secao">
+    <span class="input-label">Nome do idoso</span>
+    <input class="input-campo" id="addNomeIdoso" placeholder="Ex: Dona Maria">
+    <span class="input-label">Endereço</span>
+    <input class="input-campo" id="addEndIdoso" placeholder="Ex: Rua das Flores, 123">
+    <span class="input-label">Telefone da família</span>
+    <input class="input-campo" id="addTelFam" placeholder="Ex: 71999999999" type="tel">
+    <span class="input-label">Observações de saúde</span>
+    <input class="input-campo" id="addObs" placeholder="Ex: Diabético, toma insulina às 8h">
+    <button class="btn verde" onclick="adicionarIdoso()"><span class="icon">✅</span><div class="btn-texto">Salvar paciente</div></button>
+    <button class="btn cinza" onclick="irTela('tela-cuidador')"><span class="icon">←</span><div class="btn-texto">Voltar</div></button>
+  </div>
+</div>
+
+<!-- ════ OCORRÊNCIA ════ -->
+<div id="tela-ocorrencia" class="tela">
+  <div class="header"><div class="header-saudacao">Registrar Ocorrência</div><div class="header-logo">📋 Ocorrência</div></div>
+  <div class="secao">
+    <span class="input-label">Paciente</span>
+    <input class="input-campo" id="ocNome" placeholder="Nome do idoso">
+    <span class="input-label">Tipo</span>
+    <select class="input-campo" id="ocTipo"><option>Queda</option><option>Medicamento não tomado</option><option>Mal-estar</option><option>Emergência médica</option><option>Comportamento alterado</option><option>Outro</option></select>
+    <span class="input-label">Descrição</span>
+    <input class="input-campo" id="ocDesc" placeholder="O que aconteceu">
+    <span class="input-label">Ação tomada</span>
+    <input class="input-campo" id="ocAcao" placeholder="Ex: Chamei o SAMU">
+    <button class="btn" style="background:linear-gradient(135deg,var(--vermelho),var(--vermelho-light));" onclick="salvarOcorrencia()"><span class="icon">📋</span><div class="btn-texto">Registrar Ocorrência</div></button>
+    <button class="btn cinza" onclick="irTela('tela-cuidador')"><span class="icon">←</span><div class="btn-texto">Voltar</div></button>
+  </div>
+</div>
+
+<!-- ════ AGENDA CUIDADOR ════ -->
+<div id="tela-agenda-cuidador" class="tela">
+  <div class="header"><div class="header-saudacao">Suas visitas</div><div class="header-logo">📅 Agenda</div></div>
+  <div class="secao">
+    <div class="agenda-item"><div class="agenda-data"><div class="agenda-dia">28</div><div class="agenda-mes">MAI</div></div><div class="agenda-info"><div class="agenda-titulo">👴 Dona Maria</div><div class="agenda-hora">⏰ 08:00 — Medicamentos</div></div></div>
+    <div class="agenda-item"><div class="agenda-data"><div class="agenda-dia">28</div><div class="agenda-mes">MAI</div></div><div class="agenda-info"><div class="agenda-titulo">👴 Sr. João</div><div class="agenda-hora">⏰ 14:00 — Fisioterapia</div></div></div>
+    <button class="btn azul" onclick="irTela('tela-cuidador')"><span class="icon">←</span><div class="btn-texto">Voltar ao painel</div></button>
+  </div>
+</div>
+
+<!-- NAV IDOSO -->
+<nav class="nav-bottom" id="navIdoso" style="display:none;">
+  <button class="nav-btn ativo" onclick="irNav('tela-inicio','nav-inicio')" id="nav-inicio"><span>🏠</span><span>Início</span></button>
+  <button class="nav-btn" onclick="irNav('tela-sofia','nav-sofia')" id="nav-sofia"><span>🌸</span><span>Sofia</span></button>
+  <button class="nav-btn" onclick="irNav('tela-remedios','nav-remedios')" id="nav-remedios"><span>💊</span><span>Saúde</span></button>
+  <button class="nav-btn" onclick="irNav('tela-familia','nav-familia')" id="nav-familia"><span>📞</span><span>Família</span></button>
+  <button class="nav-btn" onclick="irNav('tela-devocional','nav-devocional')" id="nav-devocional"><span>📖</span><span>Palavra</span></button>
+</nav>
+
+<script>
+// ══ ESTADO ══
+let perfil={}, fotoIdosoData='', fotoFilhoData='';
+let lat=null, lng=null;
+let textoDevocional='', devCarregando=false;
+let historico=[], chatOcupado=false;
+let sofiaHistorico=[], sofiaBusy=false;
+let humorUsuario='bem';
+let remTomados=0;
+let recMic=null, recSofia=null;
+let idosos=JSON.parse(localStorage.getItem('guardiaoIdosos')||'[]');
+
+// ══ INIT ══
+document.addEventListener('DOMContentLoaded',()=>{
+  const s=localStorage.getItem('guardiaoFinal');
+  if(s){ perfil=JSON.parse(s); perfil.tipo==='idoso'?entrarIdoso():perfil.tipo==='filho'?entrarFilho():entrarCuidador(); }
+  document.getElementById('btnConfirmarSOS').addEventListener('click',()=>{
+    fecharModal('modalSOS');
+    mostrarNotif('🚨 Ligando para SAMU 192...');
+    if(lat&&lng) compartilharLocalizacao();
+    setTimeout(()=>window.location.href='tel:192',800);
+  });
+  document.getElementById('btn-emergencia')?.addEventListener('click',()=>abrirModal('modalSOS'));
+  atualizarData();
+});
+
+function atualizarData(){
+  const a=new Date(), h=a.getHours();
+  const sau=h<12?'Bom dia! ☀️':h<18?'Boa tarde! 🌤️':'Boa noite! 🌙';
+  const el=document.getElementById('saudacao'); if(el) el.textContent=sau;
+  const opt={weekday:'long',day:'numeric',month:'long',year:'numeric'};
+  const ds=a.toLocaleDateString('pt-BR',opt);
+  ['dataHoje','dataDevocional'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=ds;});
+}
+
+// ══ FOTO ══
+function carregarFoto(divId,inputId,varName){
+  const file=document.getElementById(inputId).files[0]; if(!file) return;
+  const r=new FileReader();
+  r.onload=e=>{ window[varName]=e.target.result; const d=document.getElementById(divId); d.innerHTML=`<img src="${e.target.result}" alt="foto">`; };
+  r.readAsDataURL(file);
+}
+
+// ══ PERFIS ══
+function escolherPerfil(tipo){
+  if(tipo==='idoso') irTela('tela-cadastro-idoso');
+  else if(tipo==='filho') irTela('tela-cadastro-filho');
+  else{ perfil={tipo:'cuidador'}; localStorage.setItem('guardiaoFinal',JSON.stringify(perfil)); entrarCuidador(); }
+}
+
+function salvarIdoso(){
+  const nome=document.getElementById('nomeIdoso').value.trim();
+  if(!nome){mostrarNotif('Digite seu nome!',true);return;}
+  perfil={tipo:'idoso',nome,tel:document.getElementById('telFamiliar').value.trim(),foto:fotoIdosoData};
+  localStorage.setItem('guardiaoFinal',JSON.stringify(perfil));
+  entrarIdoso(); iniciarSofia();
+}
+
+function entrarIdoso(){
+  document.getElementById('navIdoso').style.display='flex';
+  const nome=perfil.nome||'';
+  const a=new Date(),h=a.getHours(),sau=h<12?'Bom dia':'Boa tarde';
+  if(nome){ document.getElementById('perfilNome').textContent=nome; document.getElementById('perfilSaud').textContent=sau+', '+nome+'! Deus cuida de você 🙏'; document.getElementById('headerAvatar').textContent='👴'; }
+  if(perfil.foto){
+    ['perfilAvatar','headerAvatar'].forEach(id=>{ const e=document.getElementById(id); e.innerHTML=`<img src="${perfil.foto}" alt="foto">`; });
+  }
+  if(perfil.tel) document.getElementById('nomeFamiliar').textContent='Familiar';
+  irNav('tela-inicio','nav-inicio');
+  carregarDevocional(); atualizarData();
+}
+
+function salvarFilho(){
+  const nome=document.getElementById('nomeFilho').value.trim();
+  if(!nome){mostrarNotif('Digite seu nome!',true);return;}
+  perfil={tipo:'filho',nome,nomeIdoso:document.getElementById('nomeIdosoFilho').value.trim(),foto:fotoFilhoData};
+  localStorage.setItem('guardiaoFinal',JSON.stringify(perfil));
+  entrarFilho();
+}
+
+function entrarFilho(){
+  document.getElementById('painelNomeIdoso').textContent=perfil.nomeIdoso||'—';
+  irTela('tela-painel-filho');
+}
+
+function entrarCuidador(){
+  renderizarIdosos(); irTela('tela-cuidador');
+}
+
+// ══ QR ══
+function gerarQRFilho(){
+  const dados=JSON.stringify({tipo:'filho',nome:perfil.nome,nomeIdoso:perfil.nomeIdoso});
+  const el=document.getElementById('qrCodeFilho'); el.innerHTML='';
+  new QRCode(el,{text:dados,width:200,height:200,colorDark:'#1A5C9A',colorLight:'#FFFFFF'});
+  irTela('tela-qr-filho');
+}
+
+// ══ REMÉDIOS ══
+function marcarRem(id,nome){
+  const b=document.getElementById(id); const era=b.classList.contains('tomado');
+  b.classList.toggle('tomado'); remTomados+=era?-1:1;
+  document.getElementById('statusRem').textContent=remTomados+'/3';
+  const pr=document.getElementById('painelRem'); if(pr) pr.textContent=remTomados+'/3 tomados';
+  if(!era){mostrarNotif('✅ '+nome+' marcado!');falar('Ótimo! '+nome+' marcado. Cuide-se bem!');}
+}
+
+function salvarRemedios(){
+  document.getElementById('rem1Nome').textContent=document.getElementById('cfgRem1Nome').value;
+  document.getElementById('rem1Hora').textContent='⏰ '+document.getElementById('cfgRem1Hora').value;
+  document.getElementById('rem2Nome').textContent=document.getElementById('cfgRem2Nome').value;
+  document.getElementById('rem2Hora').textContent='⏰ '+document.getElementById('cfgRem2Hora').value;
+  document.getElementById('rem3Nome').textContent=document.getElementById('cfgRem3Nome').value;
+  document.getElementById('rem3Hora').textContent='⏰ '+document.getElementById('cfgRem3Hora').value;
+  mostrarNotif('✅ Remédios salvos!'); irTela('tela-painel-filho');
+}
+
+// ══ GPS ══
+function pegarLocalizacao(){
+  if(!navigator.geolocation){mostrarNotif('GPS não disponível',true);return;}
+  mostrarNotif('📍 Buscando localização...');
+  navigator.geolocation.getCurrentPosition(pos=>{
+    lat=pos.coords.latitude.toFixed(5); lng=pos.coords.longitude.toFixed(5);
+    document.getElementById('gpsLabel').textContent='Localização encontrada! ✅';
+    document.getElementById('gpsCoord').textContent='Lat: '+lat+'  |  Lng: '+lng;
+    const b=document.getElementById('btnCompartilhar'); b.disabled=false; b.style.opacity='1';
+    mostrarNotif('📍 Localização encontrada!');
+  },()=>mostrarNotif('Não foi possível obter localização',true));
+}
+
+function compartilharLocalizacao(){
+  if(!lat||!lng){mostrarNotif('Ative o GPS primeiro',true);return;}
+  const link='https://maps.google.com/?q='+lat+','+lng;
+  window.open('https://wa.me/?text='+encodeURIComponent('📍 Minha localização:\n'+link+'\n\nGuardião ⚔️'),'_blank');
+}
+
+// ══ CUIDADOR ══
+function adicionarIdoso(){
+  const nome=document.getElementById('addNomeIdoso').value.trim();
+  if(!nome){mostrarNotif('Digite o nome!',true);return;}
+  idosos.push({id:Date.now(),nome,end:document.getElementById('addEndIdoso').value,tel:document.getElementById('addTelFam').value,obs:document.getElementById('addObs').value});
+  localStorage.setItem('guardiaoIdosos',JSON.stringify(idosos));
+  renderizarIdosos(); mostrarNotif('✅ '+nome+' adicionado!');
+  ['addNomeIdoso','addEndIdoso','addTelFam','addObs'].forEach(id=>document.getElementById(id).value='');
+  irTela('tela-cuidador');
+}
+
+function renderizarIdosos(){
+  const lista=document.getElementById('listaIdosos'); if(!lista) return;
+  if(!idosos.length){ lista.innerHTML='<div class="painel-card" style="text-align:center;padding:22px;color:var(--texto-dim);"><div style="font-size:36px;margin-bottom:7px;">➕</div><div>Nenhum paciente ainda.</div></div>'; return; }
+  lista.innerHTML=idosos.map(i=>`<div class="painel-card" style="margin-bottom:9px;"><div class="painel-titulo">👴 ${i.nome}</div>${i.end?`<div class="painel-info"><span class="painel-info-label">📍</span><span class="painel-info-valor">${i.end}</span></div>`:''} ${i.obs?`<div class="painel-info"><span class="painel-info-label">💊</span><span class="painel-info-valor">${i.obs}</span></div>`:''} ${i.tel?`<button onclick="ligar('${i.tel}')" style="width:100%;margin-top:9px;background:var(--verde);color:white;border:none;border-radius:11px;padding:9px;font-size:14px;font-weight:800;font-family:Nunito,sans-serif;cursor:pointer;">📞 Ligar para família</button>`:''}</div>`).join('');
+}
+
+function salvarOcorrencia(){
+  const nome=document.getElementById('ocNome').value.trim(),desc=document.getElementById('ocDesc').value;
+  if(!nome||!desc){mostrarNotif('Preencha os campos!',true);return;}
+  const ocs=JSON.parse(localStorage.getItem('guardiaoOcorrencias')||'[]');
+  ocs.push({data:new Date().toLocaleString('pt-BR'),nome,tipo:document.getElementById('ocTipo').value,desc,acao:document.getElementById('ocAcao').value});
+  localStorage.setItem('guardiaoOcorrencias',JSON.stringify(ocs));
+  mostrarNotif('✅ Ocorrência registrada!'); falar('Ocorrência registrada com sucesso.');
+  ['ocNome','ocDesc','ocAcao'].forEach(id=>document.getElementById(id).value='');
+  irTela('tela-cuidador');
+}
+
+// ══ SOFIA ══
+function iniciarSofia(){
+  const nome=perfil.nome||'';
+  const msg=nome?`Olá, ${nome}! 🌸 Que alegria te ver! Eu sou a Sofia, sua companheira do Guardião. Estou aqui pra conversar e cuidar de você com todo carinho. Como você está hoje, meu bem?`:`Olá! 🌸 Eu sou a Sofia, sua companheira do Guardião. Pode me contar tudo! Como você está hoje?`;
+  sofiaHistorico=[{role:'assistant',content:msg}];
+  const chat=document.getElementById('sofiaChat'); if(!chat) return;
+  chat.innerHTML=''; adicionarMsgSofia(msg);
+}
+
+function definirHumor(tipo,label){
+  humorUsuario=tipo;
+  document.getElementById('humorBadge').textContent=label;
+  const r={
+    triste:`Percebi que você está triste... 💙 Estou aqui do seu lado. Quer me contar o que está sentindo?`,
+    ansioso:`Ansiedade é muito pesada... 😰 Respira fundo comigo. Você não está sozinho. Me conta o que te preocupa?`,
+    bem:`Que bom te ver bem! 😊 Isso me alegra! Tem algo especial acontecendo hoje?`,
+    grato:`Gratidão é tão lindo! 🙏 O que está te enchendo de gratidão hoje?`,
+    dor:`Sinto muito que você está com dor... 😣 Me conta onde está doendo. Se for grave, lembre: SAMU no 192, tá?`
+  };
+  adicionarMsgSofia(r[tipo]); sofiaHistorico.push({role:'assistant',content:r[tipo]}); falar(r[tipo]);
+}
+
+function enviarSugestaoSofia(txt){ document.getElementById('sofiaInput').value=txt; enviarMsgSofia(); }
+
+async function enviarMsgSofia(){
+  const inp=document.getElementById('sofiaInput'); const txt=inp.value.trim();
+  if(!txt||sofiaBusy) return;
+  inp.value=''; adicionarMsgUsuarioSofia(txt);
+  sofiaHistorico.push({role:'user',content:txt}); sofiaBusy=true;
+  mostrarDigitandoSofia();
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      model:'claude-sonnet-4-20250514',max_tokens:1000,
+      system:`Você é Sofia, uma companheira virtual calorosa, empática e amorosa do app Guardião, voltado para idosos brasileiros.
+Personalidade: fala com carinho como uma filha querida. Linguagem simples. Paciente. Usa poucos emojis. Tem fé cristã. Nunca julga. Nunca diz que é IA — você é a Sofia.
+Se mencionar dor grave, queda ou emergência — oriente a ligar 192 (SAMU) imediatamente.
+Humor atual: ${humorUsuario}. ${perfil.nome?'Nome da pessoa: '+perfil.nome:''} Máximo 3-4 frases curtas por resposta.`,
+      messages:sofiaHistorico
+    })});
+    const d=await r.json(); const resp=d.content.find(b=>b.type==='text')?.text||'Estou aqui! 🌸';
+    removerDigitandoSofia(); adicionarMsgSofia(resp); sofiaHistorico.push({role:'assistant',content:resp}); falar(resp);
+  }catch{ removerDigitandoSofia(); adicionarMsgSofia('Estou aqui com você! 🌸'); }
+  sofiaBusy=false;
+}
+
+function adicionarMsgSofia(txt){
+  const chat=document.getElementById('sofiaChat'); if(!chat) return;
+  const div=document.createElement('div'); div.className='msg-sofia-row';
+  div.innerHTML=`<div class="msg-sofia-av">🌸</div><div class="msg-sofia-bubble">${txt}</div>`;
+  chat.appendChild(div); chat.scrollTop=chat.scrollHeight;
+}
+
+function adicionarMsgUsuarioSofia(txt){
+  const chat=document.getElementById('sofiaChat'); if(!chat) return;
+  const div=document.createElement('div'); div.className='msg-user-sofia'; div.textContent=txt;
+  chat.appendChild(div); chat.scrollTop=chat.scrollHeight;
+}
+
+function mostrarDigitandoSofia(){
+  const chat=document.getElementById('sofiaChat'); if(!chat) return;
+  const div=document.createElement('div'); div.className='dots-row'; div.id='sofiaDigitando';
+  div.innerHTML=`<div class="msg-sofia-av">🌸</div><div class="dots-bubble"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+  chat.appendChild(div); chat.scrollTop=chat.scrollHeight;
+}
+
+function removerDigitandoSofia(){ document.getElementById('sofiaDigitando')?.remove(); }
+
+// ══ DEVOCIONAL ══
+async function carregarDevocional(){
+  if(devCarregando) return; devCarregando=true;
+  document.getElementById('devConteudo').innerHTML='<div class="loading-box"><div class="spinner"></div>Buscando a Palavra de Deus...</div>';
+  const temas=['fé e esperança','paz interior','força nos momentos difíceis','amor eterno de Deus','gratidão','cura e restauração','confiança em Deus'];
+  const tema=temas[Math.floor(Math.random()*temas.length)];
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:'Você é um pastor carinhoso que escreve devocionais para idosos no Brasil. Linguagem simples. Responda SOMENTE em JSON válido sem markdown. Formato: {"titulo":"...","mensagem":"...","verso":"...","referencia":"...","oracao":"..."}',messages:[{role:'user',content:'Crie um devocional sobre: '+tema}]})});
+    const d=await r.json(); const txt=d.content.find(b=>b.type==='text')?.text||'';
+    const dev=JSON.parse(txt.replace(/```json|```/g,'').trim());
+    textoDevocional=dev.titulo+'. '+dev.mensagem+' '+dev.verso+'. '+dev.oracao;
+    document.getElementById('devConteudo').innerHTML=`<div class="dev-card"><div class="dev-titulo">🌟 ${dev.titulo}</div><div class="dev-texto">${dev.mensagem}</div><div class="dev-verso">"${dev.verso}"<span class="dev-ref">— ${dev.referencia}</span></div><div class="dev-oracao-titulo">🙏 Oração</div><div class="dev-texto">${dev.oracao}</div></div>`;
+  }catch{
+    textoDevocional='Deus te ama com amor eterno.';
+    document.getElementById('devConteudo').innerHTML='<div class="dev-card"><div class="dev-titulo">🌟 A Presença de Deus</div><div class="dev-texto">Deus te ama com amor eterno. Mesmo nos dias difíceis, Ele está ao seu lado.</div><div class="dev-verso">"Pensamentos de paz, e não de mal."<span class="dev-ref">— Jeremias 29:11</span></div><div class="dev-oracao-titulo">🙏 Oração</div><div class="dev-texto">Senhor, obrigado por nunca me abandonar. Amém.</div></div>';
+  }
+  devCarregando=false;
+}
+function lerDevocional(){ if(textoDevocional){falar(textoDevocional);mostrarNotif('🔊 Lendo o devocional...');} }
+
+// ══ JURÍDICO ══
+async function perguntarJuridico(pergunta){
+  document.getElementById('jurConteudo').innerHTML='<div class="loading-box"><div class="spinner"></div>Buscando informação...</div>';
+  abrirModal('modalJur');
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:'Você orienta idosos sobre direitos jurídicos no Brasil. Linguagem muito simples. Sempre lembre que é orientação educativa, não substitui advogado.',messages:[{role:'user',content:pergunta}]})});
+    const d=await r.json(); const txt=d.content.find(b=>b.type==='text')?.text||'Não foi possível carregar.';
+    document.getElementById('jurConteudo').innerHTML='<div style="font-size:14px;color:var(--gold);font-weight:800;margin-bottom:11px;">⚖️ Orientação Jurídica</div><div style="font-size:15px;line-height:1.75;color:var(--texto);">'+txt.replace(/\n/g,'<br>')+'</div><div style="margin-top:12px;padding:9px;background:var(--bg3);border-radius:8px;font-size:11px;color:var(--texto-dim);">⚠️ Orientação educativa. Consulte sempre um advogado.</div>';
+  }catch{ document.getElementById('jurConteudo').innerHTML='<div style="color:var(--vermelho-light);">Não foi possível carregar. Tente novamente.</div>'; }
+}
+
+// ══ CHAT ASSISTENTE ══
+async function enviarMsg(){
+  const inp=document.getElementById('chatInput'); const txt=inp.value.trim();
+  if(!txt||chatOcupado) return;
+  inp.value=''; addMsg(txt,'user'); historico.push({role:'user',content:txt}); chatOcupado=true;
+  const dt=document.createElement('div'); dt.className='msg-digitando'; dt.id='digitando'; dt.textContent='...';
+  document.getElementById('chatArea').appendChild(dt); rolarChat();
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:'Você é um assistente prestativo para pessoas idosas no Brasil. Responda de forma simples e clara. Se mencionar dor grave, oriente ligar 192.',messages:historico})});
+    const data=await r.json(); const resp=data.content.find(b=>b.type==='text')?.text||'Estou aqui! 😊';
+    document.getElementById('digitando')?.remove(); addMsg(resp,'ia'); historico.push({role:'assistant',content:resp}); falar(resp);
+  }catch{ document.getElementById('digitando')?.remove(); addMsg('Estou aqui! 😊','ia'); }
+  chatOcupado=false;
+}
+function addMsg(txt,tipo){ const d=document.createElement('div'); d.className='msg '+tipo; d.textContent=txt; document.getElementById('chatArea').appendChild(d); rolarChat(); }
+function rolarChat(){ const c=document.getElementById('chatArea'); c.scrollTop=c.scrollHeight; }
+
+// ══ MICROFONE ══
+function toggleMic(){
+  const btn=document.getElementById('btnMic');
+  if(!('webkitSpeechRecognition' in window||'SpeechRecognition' in window)){mostrarNotif('Microfone não disponível',true);return;}
+  if(recMic){recMic.stop();recMic=null;btn.classList.remove('gravando');btn.textContent='🎤';return;}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition; recMic=new SR(); recMic.lang='pt-BR';
+  recMic.onstart=()=>{btn.classList.add('gravando');btn.textContent='⏹️';mostrarNotif('🎤 Ouvindo...');};
+  recMic.onresult=e=>{document.getElementById('chatInput').value=e.results[0][0].transcript;enviarMsg();};
+  recMic.onend=()=>{btn.classList.remove('gravando');btn.textContent='🎤';recMic=null;}; recMic.start();
+}
+
+function toggleMicSofia(){
+  const btn=document.getElementById('btnMicSofia');
+  if(!('webkitSpeechRecognition' in window||'SpeechRecognition' in window)){mostrarNotif('Microfone não disponível',true);return;}
+  if(recSofia){recSofia.stop();recSofia=null;btn.classList.remove('gravando');btn.textContent='🎤';return;}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition; recSofia=new SR(); recSofia.lang='pt-BR';
+  recSofia.onstart=()=>{btn.classList.add('gravando');btn.textContent='⏹️';mostrarNotif('🎤 Ouvindo...');};
+  recSofia.onresult=e=>{document.getElementById('sofiaInput').value=e.results[0][0].transcript;enviarMsgSofia();};
+  recSofia.onend=()=>{btn.classList.remove('gravando');btn.textContent='🎤';recSofia=null;}; recSofia.start();
+}
+
+// ══ VOZ ══
+function falar(txt){
+  if('speechSynthesis' in window){ window.speechSynthesis.cancel(); const f=new SpeechSynthesisUtterance(txt); f.lang='pt-BR'; f.rate=0.85; f.pitch=1.1; window.speechSynthesis.speak(f); }
+}
+
+// ══ NAVEGAÇÃO ══
+function irTela(tela){ document.querySelectorAll('.tela').forEach(t=>t.classList.remove('ativa')); document.getElementById(tela).classList.add('ativa'); if(tela==='tela-sofia'&&sofiaHistorico.length===0) iniciarSofia(); }
+function irNav(tela,navId){ irTela(tela); document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('ativo')); const nb=document.getElementById(navId); if(nb) nb.classList.add('ativo'); }
+function ligar(num){ window.location.href='tel:'+num; }
+function ligarFamiliar(){ if(perfil.tel) ligar(perfil.tel); else mostrarNotif('Nenhum contato cadastrado',true); }
+function abrirModal(id){ document.getElementById(id).classList.add('aberto'); }
+function fecharModal(id){ document.getElementById(id).classList.remove('aberto'); }
+function mostrarNotif(msg,erro=false){ const n=document.getElementById('notif'); n.textContent=msg; n.className='notif visivel'+(erro?' erro':''); setTimeout(()=>n.className='notif',3000); }
+</script>
+</body>
+</html>
